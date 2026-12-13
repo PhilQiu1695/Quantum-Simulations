@@ -1,0 +1,10 @@
+position  N= 32  p=0.0000  T=2048   182.7s
+position  N= 32  p=0.0100  T=2048   351.7s
+position  N= 32  p=0.0147  T=2048   352.9s
+position  N= 32  p=0.0215  T=2048   343.3s
+position  N= 32  p=0.0316  T=2048   354.1s
+position  N= 32  p=0.0464  T=2048   355.8s
+position  N= 32  p=0.0681  T=2048   375.7s
+position  N= 32  p=0.1000  T=2048   351.1s
+position  N= 32  p=0.1468  T=2048   354.5s
+position  N= 32  p=0.2154  T=2048   379.7s
