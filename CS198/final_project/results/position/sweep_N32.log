@@ -8,3 +8,7 @@ position  N= 32  p=0.0681  T=2048   375.7s
 position  N= 32  p=0.1000  T=2048   351.1s
 position  N= 32  p=0.1468  T=2048   354.5s
 position  N= 32  p=0.2154  T=2048   379.7s
+position  N= 32  p=0.3162  T=2048   379.0s
+position  N= 32  p=0.4642  T=2048   374.6s
+position  N= 32  p=0.6813  T=2048   614.3s
+position  N= 32  p=1.0000  T=2048   229.9s
