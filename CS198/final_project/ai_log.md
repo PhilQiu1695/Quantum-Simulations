@@ -44,3 +44,28 @@ Format: date · who · tool · what we asked · what we did with the output · h
 - **Asked:** "Reform the project into an ipynb style", then "delete the py scripts and keep just the notebook".
 - **Done:** all code (model, numpy cross-check, metrics, sweep, analysis) now lives in `final_project.ipynb`. The scripts named in earlier entries (`qwalk.py`, `sweep.py`, `sweep_position.py`, `analysis.py`, `analysis_modes.py`) were removed; their logic is in the notebook.
 - **Verification:** the notebook re-runs all checks (Aer vs numpy ~1e-13 in both modes; p = 1 equals classical; N = 4 by hand). It also reproduces the saved script-generated data (coin N = 16: bit-identical; position N = 8: 2e-14). Its mixing-time tables match the earlier script output.
+
+## 2026-12-13 · Phil · Claude (Claude Code), report drafting
+- **Asked:** "Start drafting the report outline", then "start drafting the methods and results sections", then "suggest 1–2 h tasks for my partner and draft a catch-up briefing".
+- **Used:** Claude drafted an outline/progress doc, a Methods & Results draft, and a partner briefing (Claude Docs). Before drafting, it recomputed every number the text cites from the saved results: speedup vs ε, decay rates, fitted exponents, and runs that don't mix within T. Two of these changed the text: position dephasing at N = 8 also loses its advantage at ε ≤ 0.03, and the decay rate is proportional to p at small p only at N = 16.
+- **TODO (us):** read the Methods & Results draft against the notebook outputs and rewrite it in our own words before it goes into the report. The K&T comparison (exponents and p*) and the two-site analogy are the claims to check most carefully.
+
+## 2026-12-13 · Phil · Claude (Claude Code), run-length / threshold check (coin dephasing)
+- **Asked:** "Can we run tests to check this 2048 cap effect? I want to investigate this." Context: a quick N = 64 numpy run gave coin dephasing a 3–4× speedup, versus ~1.6× at N ≤ 32. Claude's first guess was that the T ≤ 2048 cap hid slow-but-fast-eventually runs.
+- **Test:** numpy model (verified against Aer), coin mode, N = 8, 16, 32, 64, T = 32768, 30 p values from 3e-4 to 1. We re-scored each run as if truncated at T = 2048 ... 32768. That is exact, because the walk is causal: the first T steps don't depend on how long the run continues.
+- **Result (the first guess was wrong):**
+  1. For N ≤ 32 the best speedup and p* are *identical* at every T from 2048 to 32768, and allowing p < 0.01 changes nothing. Our notebook's coin results are robust to both the cap and the grid.
+  2. The time-averaged N = 64 "4.3× at p = 0.004" is a **threshold artifact**. The noiseless walk's time-averaged TVD plateaus at 0.042, 0.066, 0.045, 0.026 for N = 8, 16, 32, 64. At N = 64 the plateau is almost exactly our ε = 0.025, so a tiny amount of dephasing pushes it under ε without really mixing anything. For ε well below the plateau (ε = 0.0125), the coin speedup is a flat 1.5–1.7× for all N including 64. When ε is above the plateau, the "speedup" explodes at tiny p (N = 32, ε = 0.05: 4.4×; N = 64: 12.9×).
+  3. The instantaneous N = 64 speedup (3.25× at ε = 0.1) is real but threshold-sensitive. The TVD at p* is 0.0993 at the crossing, and the speedup is 1.8× at ε = 0.05 and 6.2× at ε = 0.2. This is the same "rough mixing only" effect as before, and it grows with N at loose ε.
+- **What we take from it:** report the coin speedup as about 1.6× (time-averaged, ε below the noiseless plateau). State the rule that ε must be well below the unitary walk's time-averaged TVD plateau, and that this holds for our ε = 0.025 at N ≤ 32 but not at N = 64. Scripts and data: scratch only (`cap_test/run.py`, `analyze.py`), not in the repo.
+
+## 2026-12-16 · Phil · Claude (Claude Code), threshold check rebuilt in the notebook
+- **Asked:** rebuild the Dec 13 run-length/threshold check inside the notebook so that the N = 64 claim rests on public code. The scratch scripts were never saved. Also export Fig. 1.
+- **Done:**
+  - Added notebook §6.6 with `numpy_walk_fast`, a structured O(N²)-per-step version of the numpy model, and the long runs (N = 8–64, T = 32768, 30 p values from 3e-4 to 1). Summary is saved to `results/coin_long.npz`; new figure `figures/nb_coin_threshold.png`.
+  - Fig. 1 is now saved as `figures/nb_circuit.png`, with barriers marking where each dephasing channel goes.
+  - Updated §7.
+- **Verification:**
+  1. `numpy_walk_fast` agrees with `numpy_walk` to within 2e-15 (both modes, N = 8–64). The first version had a wrong roll axis and disagreed by ~0.7, so the check caught a real bug.
+  2. The re-run reproduces every number in the Dec 13 entry: plateaus 0.042, 0.066, 0.045, 0.026; 4.3× at N = 64 for ε = 0.025; 1.5–1.7× for ε = 0.0125; 12.9× for ε = 0.05.
+  3. The whole notebook was re-executed top to bottom. All checks pass, and Table 1 and the five existing figures are unchanged (the figure files are byte-identical).
